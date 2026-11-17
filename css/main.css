@@ -575,6 +575,15 @@ h1, h2, h3, h4, h5, h6 {
   filter: drop-shadow(0 0 8px rgba(225, 48, 108, 0.55));
 }
 
+.social-discord i {
+  color: #5865f2 !important;
+}
+
+.social-discord:hover i {
+  color: #7289da !important;
+  filter: drop-shadow(0 0 8px rgba(88, 101, 242, 0.6));
+}
+
 .footer-socials {
   padding-bottom: 2px;
   gap: 18px !important;

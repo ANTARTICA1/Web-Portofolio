@@ -567,7 +567,7 @@ function handleTerminalCommand(rawCmd) {
       smoothScrollTo("#contact");
       printTermLine("[JALUR KOMUNIKASI & REKRUTMEN]:", "term-line-cyan");
       printTermLine("  📧 Email    : anakagungarthawibawa22@gmail.com");
-      printTermLine("  💬 Discord  : gekaaa");
+      printTermLine("  💬 Discord  : <a href='https://discord.com/users/512216280145723393' target='_blank' rel='noopener noreferrer' class='term-cmd-link'>gekaaa</a>");
       printTermLine("  📍 Lokasi   : Denpasar, Bali, Indonesia (Available for Remote / On-Site)");
       printTermLine("> Mengarahkan Anda ke formulir pesan langsung di bawah...", "term-line-green");
       printTermLine("---------------------------------------------------------", "term-line-divider");
@@ -590,7 +590,7 @@ function handleTerminalCommand(rawCmd) {
       printTermLine("  • GitHub   : <a href='https://github.com/ANTARTICA1' target='_blank' rel='noopener noreferrer' class='term-cmd-link'>github.com/ANTARTICA1</a>");
       printTermLine("  • LinkedIn : <a href='https://www.linkedin.com/in/anak-agung-ngurah-krisna-artha-wibawa-b60580327/' target='_blank' rel='noopener noreferrer' class='term-cmd-link'>linkedin.com/in/anak-agung-ngurah-krisna</a>");
       printTermLine("  • Instagram: <a href='https://www.instagram.com/gungkrisna22_/' target='_blank' rel='noopener noreferrer' class='term-cmd-link'>@gungkrisna22_</a>");
-      printTermLine("  • Discord  : <span class='term-highlight'>gekaaa</span>");
+      printTermLine("  • Discord  : <a href='https://discord.com/users/512216280145723393' target='_blank' rel='noopener noreferrer' class='term-cmd-link'>gekaaa</a>");
       printTermLine("---------------------------------------------------------", "term-line-divider");
       break;
 
