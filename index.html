@@ -627,10 +627,18 @@
             </div>
           </div>
 
-          <div class="mobile-carousel-dots d-flex justify-content-center align-items-center gap-2 mt-3" id="mobileCarouselDots">
-            <button class="mobile-dot active" onclick="scrollMobileCard(0)" aria-label="Proyek 01"></button>
-            <button class="mobile-dot" onclick="scrollMobileCard(1)" aria-label="Proyek 02"></button>
-            <button class="mobile-dot" onclick="scrollMobileCard(2)" aria-label="Proyek 03"></button>
+          <div class="d-flex justify-content-center align-items-center gap-3 mt-3">
+            <button type="button" class="mobile-carousel-nav-btn" id="mobileCarouselPrev" onclick="stepMobileCard(-1)" aria-label="Proyek sebelumnya">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="mobile-carousel-dots d-flex justify-content-center align-items-center gap-2" id="mobileCarouselDots">
+              <button class="mobile-dot active" onclick="scrollMobileCard(0)" aria-label="Proyek 01"></button>
+              <button class="mobile-dot" onclick="scrollMobileCard(1)" aria-label="Proyek 02"></button>
+              <button class="mobile-dot" onclick="scrollMobileCard(2)" aria-label="Proyek 03"></button>
+            </div>
+            <button type="button" class="mobile-carousel-nav-btn" id="mobileCarouselNext" onclick="stepMobileCard(1)" aria-label="Proyek berikutnya">
+              <i class="fas fa-chevron-right"></i>
+            </button>
           </div>
 
           <div class="archive-hook-card text-center mx-auto mt-4">

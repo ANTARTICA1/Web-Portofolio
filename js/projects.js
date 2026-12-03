@@ -97,17 +97,28 @@ function jumpToProjectSlide(index) {
     }
   }
 }
+let currentMobileCardIdx = 0;
 function scrollMobileCard(index) {
   const track = document.getElementById("mobileCarouselTrack");
   if (!track) return;
   const cards = track.querySelectorAll(".mobile-carousel-card");
-  if (!cards[index]) return;
-  const card = cards[index];
+  const clamped = Math.max(0, Math.min(index, cards.length - 1));
+  if (!cards[clamped]) return;
+  const card = cards[clamped];
   const targetLeft = card.offsetLeft - (track.clientWidth - card.clientWidth) / 2;
   track.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
-  updateMobileDots(index);
+  updateMobileDots(clamped);
+}
+function stepMobileCard(delta) {
+  const track = document.getElementById("mobileCarouselTrack");
+  if (!track) return;
+  const cards = track.querySelectorAll(".mobile-carousel-card");
+  if (!cards.length) return;
+  const nextIdx = Math.max(0, Math.min(currentMobileCardIdx + delta, cards.length - 1));
+  scrollMobileCard(nextIdx);
 }
 function updateMobileDots(activeIndex) {
+  currentMobileCardIdx = activeIndex;
   const dots = document.querySelectorAll("#mobileCarouselDots .mobile-dot");
   dots.forEach((dot, idx) => {
     if (idx === activeIndex) {
@@ -116,29 +127,43 @@ function updateMobileDots(activeIndex) {
       dot.classList.remove("active");
     }
   });
+  const prevBtn = document.getElementById("mobileCarouselPrev");
+  const nextBtn = document.getElementById("mobileCarouselNext");
+  if (prevBtn) prevBtn.disabled = activeIndex <= 0;
+  if (nextBtn) nextBtn.disabled = activeIndex >= dots.length - 1;
 }
 function initMobileCarouselObserver() {
   const track = document.getElementById("mobileCarouselTrack");
-  if (!track) return;
+  if (!track || track.dataset.carouselBound === "1") return;
+  track.dataset.carouselBound = "1";
+
+  const getClosestCardIndex = () => {
+    const cards = track.querySelectorAll(".mobile-carousel-card");
+    if (!cards.length) return 0;
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    if (track.scrollLeft <= 2) return 0;
+    if (maxScroll > 0 && track.scrollLeft >= maxScroll - 2) return cards.length - 1;
+    const trackCenter = track.scrollLeft + track.clientWidth / 2;
+    let closestIdx = 0;
+    let minDistance = Infinity;
+    cards.forEach((card, idx) => {
+      const cardCenter = card.offsetLeft + card.clientWidth / 2;
+      const dist = Math.abs(trackCenter - cardCenter);
+      if (dist < minDistance) {
+        minDistance = dist;
+        closestIdx = idx;
+      }
+    });
+    return closestIdx;
+  };
+
   let ticking = false;
   track.addEventListener(
     "scroll",
     function () {
       if (!ticking) {
         requestAnimationFrame(() => {
-          const cards = track.querySelectorAll(".mobile-carousel-card");
-          const trackCenter = track.scrollLeft + track.clientWidth / 2;
-          let closestIdx = 0;
-          let minDistance = Infinity;
-          cards.forEach((card, idx) => {
-            const cardCenter = card.offsetLeft + card.clientWidth / 2;
-            const dist = Math.abs(trackCenter - cardCenter);
-            if (dist < minDistance) {
-              minDistance = dist;
-              closestIdx = idx;
-            }
-          });
-          updateMobileDots(closestIdx);
+          updateMobileDots(getClosestCardIndex());
           ticking = false;
         });
         ticking = true;
@@ -146,6 +171,93 @@ function initMobileCarouselObserver() {
     },
     { passive: true }
   );
+
+  // Prevent browser ghost-dragging of images/links inside carousel
+  track.addEventListener("dragstart", (e) => {
+    e.preventDefault();
+  });
+
+  // Mouse click-and-drag horizontal scrolling
+  let isDown = false;
+  let hasDragged = false;
+  let startX = 0;
+  let startScrollLeft = 0;
+  let startCardIdx = 0;
+  let suppressClickUntil = 0;
+
+  track.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    if (e.target.closest("a, button")) return;
+    isDown = true;
+    hasDragged = false;
+    startX = e.clientX;
+    startScrollLeft = track.scrollLeft;
+    startCardIdx = getClosestCardIndex();
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (!isDown) return;
+    const dx = e.clientX - startX;
+    if (!hasDragged && Math.abs(dx) > 5) {
+      hasDragged = true;
+      track.classList.add("is-dragging");
+    }
+    if (hasDragged) {
+      e.preventDefault();
+      track.scrollLeft = startScrollLeft - dx * 1.15;
+    }
+  });
+
+  const endDrag = (e) => {
+    if (!isDown) return;
+    isDown = false;
+    track.classList.remove("is-dragging");
+
+    if (hasDragged) {
+      suppressClickUntil = Date.now() + 200;
+      const dx = (e && typeof e.clientX === "number") ? e.clientX - startX : 0;
+      const cards = track.querySelectorAll(".mobile-carousel-card");
+      let targetIdx = getClosestCardIndex();
+
+      // Allow crisp flick gesture to next/previous card even on short drags (> 45px)
+      if (targetIdx === startCardIdx && Math.abs(dx) > 45) {
+        targetIdx = dx < 0
+          ? Math.min(startCardIdx + 1, cards.length - 1)
+          : Math.max(startCardIdx - 1, 0);
+      }
+      scrollMobileCard(targetIdx);
+      hasDragged = false;
+    }
+  };
+
+  window.addEventListener("mouseup", endDrag);
+  window.addEventListener("blur", () => endDrag(null));
+
+  // Suppress accidental modal open / click after mouse drag
+  track.addEventListener(
+    "click",
+    (e) => {
+      if (Date.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true
+  );
+
+  // Support Shift + Mouse Wheel horizontal scrolling
+  track.addEventListener(
+    "wheel",
+    (e) => {
+      if (e.shiftKey && e.deltaY !== 0) {
+        e.preventDefault();
+        track.scrollLeft += e.deltaY;
+      }
+    },
+    { passive: false }
+  );
+
+  updateMobileDots(getClosestCardIndex());
 }
 function openProjectModal(projectId) {
   const dataset = (typeof window !== "undefined" && window.projectsData) ? window.projectsData : (typeof projectsData !== "undefined" ? projectsData : []);
@@ -379,11 +491,8 @@ function renderProjectsArchive(category = "all", searchQuery = "") {
   });
 }
 if (typeof window !== "undefined") {
-  window.switchProject = switchProject;
-  window.prevProject = prevProject;
-  window.nextProject = nextProject;
   window.scrollMobileCard = scrollMobileCard;
-  window.initProjectsShowcase = initProjectsShowcase;
+  window.stepMobileCard = stepMobileCard;
   window.initFullscreenProjectsGSAP = initFullscreenProjectsGSAP;
   window.jumpToProjectSlide = jumpToProjectSlide;
   window.openProjectModal = openProjectModal;

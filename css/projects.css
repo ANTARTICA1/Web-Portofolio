@@ -161,6 +161,7 @@ body.modal-open .project-slide-indicators {
 }
 
 .mobile-carousel-scroller {
+  position: relative;
   display: flex;
   gap: 16px;
   overflow-x: auto;
@@ -170,6 +171,20 @@ body.modal-open .project-slide-indicators {
   padding: 8px 12px 18px;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mobile-carousel-scroller.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.mobile-carousel-scroller.is-dragging .mobile-card-top,
+.mobile-carousel-scroller.is-dragging .mobile-card-title {
+  cursor: grabbing;
 }
 
 .mobile-carousel-scroller::-webkit-scrollbar {
@@ -209,6 +224,9 @@ body.modal-open .project-slide-indicators {
   height: 100%;
   object-fit: cover;
   transition: transform 0.4s ease;
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
 }
 
 .mobile-card-top:hover .mobile-card-img {
@@ -276,6 +294,32 @@ body.modal-open .project-slide-indicators {
   width: 32px;
   background: var(--primary);
   box-shadow: 0 0 12px rgba(0, 243, 255, 0.7);
+}
+
+.mobile-carousel-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 243, 255, 0.28);
+  background: rgba(10, 15, 28, 0.85);
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.78rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.mobile-carousel-nav-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: rgba(0, 243, 255, 0.14);
+  color: var(--primary);
+}
+
+.mobile-carousel-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .project-slide-grid {
